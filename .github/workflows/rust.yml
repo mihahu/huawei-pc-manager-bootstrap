@@ -27,6 +27,13 @@ jobs:
       - name: Test release logic (no API calls)
         shell: pwsh
         run: node --test .github/scripts/release.test.cjs
+      - name: Test diagnostic classification and privacy in PowerShell 5.1 and 7
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-PCManagerDiagnostics.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows PowerShell diagnostic tests failed' }
+          pwsh -NoProfile -File scripts/Test-PCManagerDiagnostics.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'PowerShell 7 diagnostic tests failed' }
       - name: Validate release tag
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
